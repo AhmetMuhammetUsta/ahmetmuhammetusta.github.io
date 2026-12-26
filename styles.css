@@ -789,6 +789,73 @@ h2 {
   inline-size: min(100%, 390px);
 }
 
+.preview-email {
+  inline-size: min(100%, 660px);
+}
+
+.preview-email.is-mobile {
+  inline-size: min(100%, 360px);
+}
+
+.inline-select {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.split-code-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.code-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.code-box-head {
+  padding: 0.6rem 0.85rem;
+  border-block-end: 1px solid var(--border);
+  background: var(--surface-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.code-area,
+.code-pre {
+  margin: 0;
+  padding: 0.85rem;
+  min-block-size: 16rem;
+  inline-size: 100%;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 780px) {
+  .split-code-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Services & Process Grids */
 .cards-grid {
   display: grid;

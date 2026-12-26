@@ -79,6 +79,8 @@
             <button type="button" role="tab" id="tab-xml" aria-selected="true" tabindex="0">01. XML / CSV Dönüştürücü</button>
             <button type="button" role="tab" id="tab-diff" aria-selected="false" tabindex="-1">02. Fiyat &amp; Stok Fark Raporu</button>
             <button type="button" role="tab" id="tab-landing" aria-selected="false" tabindex="-1">03. Kurumsal Web Arayüzü</button>
+            <button type="button" role="tab" id="tab-webhook" aria-selected="false" tabindex="-1">04. API / Webhook &amp; Bot Akışı</button>
+            <button type="button" role="tab" id="tab-email" aria-selected="false" tabindex="-1">05. HTML E-Posta Şablonu</button>
           </div>
 
           <div class="panels-stack">
@@ -249,6 +251,68 @@
                     class="preview-frame"
                     src="demo-landing.html"
                     title="Kuzey Teknik kurumsal web arayüzü canlı önizlemesi"
+                    loading="lazy">
+                  </iframe>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 4: API / Webhook & Bot Flow -->
+            <div role="tabpanel" aria-labelledby="tab-webhook" hidden="until-found">
+              <div class="panel-inner">
+                <div class="toolbar-row">
+                  <div class="chip-group" role="group" aria-label="Örnek webhook olayı">
+                    <button type="button" class="chip" data-webhook-preset="order" aria-pressed="true">Yeni Sipariş</button>
+                    <button type="button" class="chip" data-webhook-preset="stock" aria-pressed="false">Kritik Stok</button>
+                    <button type="button" class="chip" data-webhook-preset="refund" aria-pressed="false">İade Talebi</button>
+                  </div>
+                  <div class="toolbar-group">
+                    <select id="webhook-target" class="inline-select" aria-label="Çıktı hedefi">
+                      <option value="telegram">Telegram Bot Mesajı</option>
+                      <option value="discord">Discord Webhook JSON</option>
+                      <option value="sql">SQL Kayıt Sorgusu</option>
+                    </select>
+                    <button type="button" class="btn btn-primary btn-sm" id="webhook-copy">Çıktıyı Kopyala</button>
+                  </div>
+                </div>
+
+                <div id="webhook-status" class="status-msg" role="status" aria-live="polite"></div>
+
+                <div class="split-code-grid">
+                  <div class="code-box">
+                    <div class="code-box-head">Gelen Webhook JSON (Düzenlenebilir)</div>
+                    <textarea id="webhook-input" class="code-area" aria-label="Gelen webhook JSON verisi" spellcheck="false"></textarea>
+                  </div>
+                  <div class="code-box">
+                    <div class="code-box-head" id="webhook-output-title">Üretilen Telegram Bot Çıktısı</div>
+                    <pre id="webhook-output" class="code-pre"></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 5: Responsive HTML Email Template -->
+            <div role="tabpanel" aria-labelledby="tab-email" hidden="until-found">
+              <div class="panel-inner">
+                <div class="toolbar-row">
+                  <div class="chip-group" role="group" aria-label="E-posta önizleme ekran boyutu">
+                    <button type="button" class="chip" data-email-viewport="desktop" aria-pressed="true">Masaüstü (600px)</button>
+                    <button type="button" class="chip" data-email-viewport="mobile" aria-pressed="false">Mobil (360px)</button>
+                  </div>
+                  <div class="toolbar-group">
+                    <button type="button" class="btn btn-secondary btn-sm" id="email-copy">HTML Kodunu Kopyala</button>
+                    <a class="btn btn-primary btn-sm" href="demo-email.html" target="_blank" rel="noopener noreferrer">Tam Sayfa Aç</a>
+                  </div>
+                </div>
+
+                <div id="email-status" class="status-msg" role="status" aria-live="polite"></div>
+
+                <div class="preview-stage">
+                  <iframe
+                    id="email-preview-frame"
+                    class="preview-frame preview-email"
+                    src="demo-email.html"
+                    title="Responsive HTML e-posta ve teklif şablonu önizlemesi"
                     loading="lazy">
                   </iframe>
                 </div>

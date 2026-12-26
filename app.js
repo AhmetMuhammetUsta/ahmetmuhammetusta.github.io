@@ -543,8 +543,170 @@
     });
   }
 
+  /* Demo 4: API / Webhook & Bot Flow Simulator */
+  function initWebhookDemo() {
+    const input = document.getElementById("webhook-input");
+    const output = document.getElementById("webhook-output");
+    const outputTitle = document.getElementById("webhook-output-title");
+    const targetSelect = document.getElementById("webhook-target");
+    const copyBtn = document.getElementById("webhook-copy");
+    const statusBox = document.getElementById("webhook-status");
+    const presets = Array.from(document.querySelectorAll("[data-webhook-preset]"));
+
+    if (!input || !output) return;
+
+    const PRESETS = {
+      order: {
+        event: "order.created",
+        order_id: "TR-2026-8841",
+        store: "Trendyol",
+        customer: "A. Yılmaz",
+        total_try: 1845.5,
+        items: 3,
+        city: "İzmir"
+      },
+      stock: {
+        event: "inventory.low",
+        sku: "SES-3059",
+        product: "USB Condenser Mikrofon",
+        remaining: 2,
+        threshold: 5,
+        warehouse: "Merkez Depo"
+      },
+      refund: {
+        event: "order.refund_requested",
+        order_id: "SH-2026-4410",
+        store: "Shopify",
+        amount_try: 695.0,
+        reason: "Beden / model değişimi",
+        status: "İnceleme bekliyor"
+      }
+    };
+
+    function setStatus(msg, isError) {
+      statusBox.textContent = msg;
+      statusBox.className = `status-msg is-visible ${isError ? "is-error" : "is-ok"}`;
+    }
+
+    function clearStatus() {
+      statusBox.textContent = "";
+      statusBox.className = "status-msg";
+    }
+
+    function sqlLit(val) {
+      if (typeof val === "number") return String(val);
+      return `'${String(val ?? "").replace(/'/g, "''")}'`;
+    }
+
+    function render() {
+      let data;
+      try {
+        data = JSON.parse(input.value);
+        clearStatus();
+      } catch {
+        setStatus("JSON biçimi geçersiz. Tırnak ve virgülleri kontrol edin.", true);
+        return;
+      }
+
+      const mode = targetSelect.value;
+      const entries = Object.entries(data);
+
+      if (mode === "telegram") {
+        outputTitle.textContent = "Üretilen Telegram Bot Mesajı";
+        const lines = [
+          `[OTOMASYON BİLDİRİMİ]`,
+          `Olay: ${data.event || "bilinmiyor"}`,
+          "-------------------------",
+          ...entries
+            .filter(([k]) => k !== "event")
+            .map(([k, v]) => `${k}: ${typeof v === "number" && k.includes("try") ? formatTL(v) : v}`)
+        ];
+        output.textContent = lines.join("\n");
+      } else if (mode === "discord") {
+        outputTitle.textContent = "Üretilen Discord Webhook JSON";
+        const payload = {
+          username: "Katalog & Sipariş Botu",
+          embeds: [
+            {
+              title: `Olay: ${data.event || "webhook"}`,
+              color: 1011282,
+              fields: entries
+                .filter(([k]) => k !== "event")
+                .map(([k, v]) => ({ name: k, value: String(v), inline: true }))
+            }
+          ]
+        };
+        output.textContent = JSON.stringify(payload, null, 2);
+      } else {
+        outputTitle.textContent = "Üretilen Parametreli SQL Kayıt Sorgusu";
+        const cols = entries.map(([k]) => k.replace(/[^a-zA-Z0-9_]/g, "_")).join(", ");
+        const vals = entries.map(([, v]) => sqlLit(v)).join(", ");
+        output.textContent = `INSERT INTO webhook_events (${cols})\nVALUES (${vals});`;
+      }
+    }
+
+    presets.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.webhookPreset;
+        if (!PRESETS[key]) return;
+        input.value = JSON.stringify(PRESETS[key], null, 2);
+        presets.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        render();
+      });
+    });
+
+    input.addEventListener("input", render);
+    targetSelect.addEventListener("change", render);
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(output.textContent || "");
+        setStatus("Üretilen çıktı panoya kopyalandı.", false);
+      } catch {
+        setStatus("Kopyalama izni engellendi; metni seçip kopyalayabilirsiniz.", true);
+      }
+    });
+
+    input.value = JSON.stringify(PRESETS.order, null, 2);
+    render();
+  }
+
+  /* Demo 5: Responsive HTML Email Preview */
+  function initEmailDemo() {
+    const frame = document.getElementById("email-preview-frame");
+    const buttons = Array.from(document.querySelectorAll("[data-email-viewport]"));
+    const copyBtn = document.getElementById("email-copy");
+    const statusBox = document.getElementById("email-status");
+    if (!frame || !buttons.length) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.emailViewport;
+        frame.classList.toggle("is-mobile", mode === "mobile");
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+    });
+
+    if (copyBtn && statusBox) {
+      copyBtn.addEventListener("click", async () => {
+        try {
+          const res = await fetch("demo-email.html");
+          const html = await res.text();
+          await navigator.clipboard.writeText(html);
+          statusBox.textContent = "Responsive HTML e-posta kodu panoya kopyalandı.";
+          statusBox.className = "status-msg is-visible is-ok";
+        } catch {
+          statusBox.textContent = "HTML kodu kopyalanamadı; 'Tam Sayfa Aç' ile görüntüleyebilirsiniz.";
+          statusBox.className = "status-msg is-visible is-error";
+        }
+      });
+    }
+  }
+
   initTabs();
   initXmlDemo();
   initDiffDemo();
   initLandingPreview();
+  initWebhookDemo();
+  initEmailDemo();
 })();
