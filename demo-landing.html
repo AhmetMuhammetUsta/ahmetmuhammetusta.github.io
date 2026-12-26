@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuzey Teknik — Endüstriyel İklimlendirme &amp; Bakım (Arayüz Demosu)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0f4c81;
+      --primary-dark: #0a365c;
+      --accent: #e0f2fe;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+    .demo-banner {
+      background: var(--ink);
+      color: #f8fafc;
+      text-align: center;
+      font-size: 0.78rem;
+      padding: 0.45rem 1rem;
+    }
+    .wrap {
+      inline-size: min(100% - 2rem, 1020px);
+      margin-inline: auto;
+    }
+    header {
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-block-size: 3.75rem;
+    }
+    .logo {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.88rem;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .hero {
+      padding-block: clamp(2rem, 5vw, 3.75rem);
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border-block-end: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+      gap: 1.75rem;
+      align-items: center;
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-block-end: 0.75rem;
+    }
+    h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.6rem, 1.15rem + 2vw, 2.5rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+    .lead {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .cta {
+      display: inline-block;
+      padding: 0.7rem 1.15rem;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .cta:hover { background: var(--primary-dark); }
+    .metrics {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    .metric strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--primary);
+    }
+    .metric span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    section.services {
+      padding-block: 2.5rem;
+    }
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1.35rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+    }
+    .card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1rem;
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    footer {
+      border-block-start: 1px solid var(--border);
+      padding-block: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    @media (max-width: 720px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">Örnek Kurumsal Web Arayüzü Demosu — Kurgusal Marka Verisi</div>
+  <header>
+    <div class="wrap nav">
+      <a class="logo" href="#ust">KUZEY TEKNİK</a>
+      <nav class="nav-links" aria-label="Demo menü">
+        <a href="#hizmet">Hizmetler</a>
+        <a href="#sla">SLA Garantisi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="ust">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="pill">7/24 Endüstriyel Servis</span>
+          <h1>Üretim tesisleri için kesintisiz iklimlendirme ve periyodik bakım.</h1>
+          <p class="lead">Chiller, VRF ve klima santrali gruplarında ölçülebilir enerji verimliliği ve 4 saat içinde yerinde teknik müdahale.</p>
+          <a class="cta" href="#hizmet">Hizmet Kapsamını İncele</a>
+        </div>
+        <div class="metrics" id="sla">
+          <div class="metric"><strong>4 Saat</strong><span>Maksimum müdahale</span></div>
+          <div class="metric"><strong>%18</strong><span>Ortalama enerji tasarrufu</span></div>
+          <div class="metric"><strong>140+</strong><span>Aktif bakım sözleşmesi</span></div>
+          <div class="metric"><strong>12 Ay</strong><span>Yedek parça garantisi</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="services" id="hizmet">
+      <div class="wrap">
+        <h2>Teknik Hizmet Başlıkları</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Periyodik Chiller Bakımı</h3>
+            <p>Kompresör basınç analizi, eşanjör temizliği ve sezon öncesi tam performans raporu.</p>
+          </article>
+          <article class="card">
+            <h3>VRF Sistem Kurulumu</h3>
+            <p>Ofis ve fabrika idari binaları için projelendirme, bakır borulama ve devreye alma.</p>
+          </article>
+          <article class="card">
+            <h3>Otomasyon &amp; İzleme</h3>
+            <p>Sıcaklık ve arıza bildirimlerini tek panelden takip eden uzaktan izleme entegrasyonu.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Kuzey Teknik (Örnek Arayüz) — Responsive Masaüstü &amp; Mobil Vitrin Demosu
+  </footer>
+</body>
+</html>

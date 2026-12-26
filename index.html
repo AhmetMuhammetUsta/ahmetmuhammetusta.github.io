@@ -1,19 +1,338 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title></title>
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: #000000;
-      overflow: hidden;
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ahmet Muhammet Usta — Web, WordPress &amp; Veri Otomasyonu</title>
+  <meta name="description" content="Web arayüzleri, WordPress/WooCommerce düzenlemeleri ve XML/Excel veri otomasyonu canlı çalışma demoları.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body></body>
+<body>
+  <a class="skip-link" href="#demolar">İçeriğe atla</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#ust">
+        <span class="brand-mark" aria-hidden="true">AU</span>
+        <span>Ahmet Muhammet Usta</span>
+      </a>
+      <nav class="site-nav" aria-label="Ana menü">
+        <a href="#demolar">Demolar</a>
+        <a href="#hizmetler">Hizmetler</a>
+        <a href="#surec">Süreç</a>
+        <a class="nav-cta" href="https://www.r10.net/profil/229387-muhammetusta.html" target="_blank" rel="noopener noreferrer">R10 Profilim</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="ust">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Web · WordPress · XML &amp; Excel Otomasyonu</p>
+          <h1>İşi teslim almadan önce çalışan demosunu görün.</h1>
+          <p class="hero-lead">
+            Kurumsal web arayüzleri, WordPress/WooCommerce teknik düzenlemeleri ve tedarikçi XML–Excel veri araçları geliştiriyorum. Hazır şablon yığmak yerine doğrudan işinizi çözen, sade ve test edilmiş teslimat yapıyorum.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#demolar">Canlı Demoları Dene</a>
+            <a class="btn btn-secondary" href="https://www.r10.net/profil/229387-muhammetusta.html" target="_blank" rel="noopener noreferrer">R10 Üzerinden İletişim</a>
+          </div>
+        </div>
+
+        <aside class="ledger-card" aria-label="Çalışma standartları">
+          <h2 class="ledger-title">Teslim Standardı</h2>
+          <ul class="ledger-list">
+            <li>
+              <span class="ledger-key">Ön Gösterim</span>
+              <span class="ledger-val">Çalışan canlı demo</span>
+            </li>
+            <li>
+              <span class="ledger-key">Uyumluluk</span>
+              <span class="ledger-val">Masaüstü + Mobil test</span>
+            </li>
+            <li>
+              <span class="ledger-key">Veri Güvenliği</span>
+              <span class="ledger-val">Yerel işleme · CSV korumalı</span>
+            </li>
+            <li>
+              <span class="ledger-key">İletişim Kanalı</span>
+              <span class="ledger-val">R10.net PM (MuhammetUsta)</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section id="demolar" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Canlı Çalışan Demolar</h2>
+          <p class="section-sub">Aşağıdaki araçlar doğrudan tarayıcınızda çalışır; parametreleri değiştirip çıktıyı anında test edebilirsiniz.</p>
+        </div>
+
+        <div class="tabs-shell">
+          <div class="tablist" role="tablist" aria-label="Canlı demo sekmeleri">
+            <button type="button" role="tab" id="tab-xml" aria-selected="true" tabindex="0">01. XML / CSV Dönüştürücü</button>
+            <button type="button" role="tab" id="tab-diff" aria-selected="false" tabindex="-1">02. Fiyat &amp; Stok Fark Raporu</button>
+            <button type="button" role="tab" id="tab-landing" aria-selected="false" tabindex="-1">03. Kurumsal Web Arayüzü</button>
+          </div>
+
+          <div class="panels-stack">
+            <!-- Panel 1: XML/CSV Converter -->
+            <div role="tabpanel" aria-labelledby="tab-xml" tabindex="0">
+              <div class="panel-inner">
+                <div class="toolbar-row">
+                  <div class="toolbar-group">
+                    <label class="btn btn-secondary btn-sm file-label">
+                      Kendi XML Dosyanı Yükle
+                      <input type="file" id="xml-file" accept=".xml,text/xml,application/xml">
+                    </label>
+                    <button type="button" class="btn btn-secondary btn-sm" id="xml-reset">Örneğe Sıfırla</button>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="xml-download">Filtrelenmiş CSV İndir</button>
+                </div>
+
+                <div id="xml-status" class="status-msg" role="status" aria-live="polite"></div>
+
+                <div class="controls-grid">
+                  <div class="field">
+                    <label for="xml-margin">Kâr Marjı (%)</label>
+                    <input type="number" id="xml-margin" min="0" max="300" step="1" value="25">
+                  </div>
+                  <div class="field">
+                    <label for="xml-vat">KDV Oranı (%)</label>
+                    <select id="xml-vat">
+                      <option value="0">%0</option>
+                      <option value="1">%1</option>
+                      <option value="10">%10</option>
+                      <option value="20" selected>%20</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="xml-min-stock">Min. Stok</label>
+                    <input type="number" id="xml-min-stock" min="0" max="10000" step="1" value="1">
+                  </div>
+                  <div class="field">
+                    <label for="xml-category">Kategori</label>
+                    <select id="xml-category">
+                      <option value="ALL">Tüm Kategoriler</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="xml-format">Çıktı Şablonu</label>
+                    <select id="xml-format">
+                      <option value="standard">Standart CSV</option>
+                      <option value="trendyol">Trendyol Sütunları</option>
+                      <option value="shopify">Shopify Sütunları</option>
+                    </select>
+                  </div>
+                </div>
+
+                <details class="xml-details">
+                  <summary>Ham XML kaynağını görüntüle / düzenle</summary>
+                  <div class="xml-editor-wrap">
+                    <textarea id="xml-source" class="xml-textarea" aria-label="Ham XML kaynağı" spellcheck="false"></textarea>
+                  </div>
+                </details>
+
+                <div class="kpi-grid">
+                  <div class="kpi-card">
+                    <span class="kpi-label">Toplam SKU</span>
+                    <span class="kpi-val" id="xml-kpi-total">0</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Aktarıma Hazır</span>
+                    <span class="kpi-val" id="xml-kpi-active">0</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Elenen</span>
+                    <span class="kpi-val" id="xml-kpi-filtered">0</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Ort. Satış Fiyatı</span>
+                    <span class="kpi-val" id="xml-kpi-avg">0,00 TL</span>
+                  </div>
+                </div>
+
+                <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="xml-table-caption">
+                  <table class="data-table xml-table">
+                    <caption id="xml-table-caption">Tedarikçi XML dönüştürme önizleme tablosu</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">SKU</th>
+                        <th scope="col">Ürün Adı</th>
+                        <th scope="col">Kategori</th>
+                        <th scope="col">Alış</th>
+                        <th scope="col">Satış (KDV Dahil)</th>
+                        <th scope="col">Stok</th>
+                        <th scope="col">Durum</th>
+                      </tr>
+                    </thead>
+                    <tbody id="xml-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Price & Stock Diff -->
+            <div role="tabpanel" aria-labelledby="tab-diff" hidden="until-found">
+              <div class="panel-inner">
+                <div class="toolbar-row">
+                  <div class="chip-group" role="group" aria-label="Fark filtresi">
+                    <button type="button" class="chip" data-diff-filter="all" aria-pressed="true">Tümü</button>
+                    <button type="button" class="chip" data-diff-filter="up" aria-pressed="false">Zam</button>
+                    <button type="button" class="chip" data-diff-filter="down" aria-pressed="false">İndirim</button>
+                    <button type="button" class="chip" data-diff-filter="oos" aria-pressed="false">Stok Tükendi</button>
+                    <button type="button" class="chip" data-diff-filter="new" aria-pressed="false">Yeni Ürün</button>
+                    <button type="button" class="chip" data-diff-filter="removed" aria-pressed="false">Kaldırıldı</button>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="diff-download">Fark Raporunu CSV İndir</button>
+                </div>
+
+                <div class="kpi-grid">
+                  <div class="kpi-card">
+                    <span class="kpi-label">Zam Gelen</span>
+                    <span class="kpi-val" id="diff-kpi-up">0</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">İndirim Gelen</span>
+                    <span class="kpi-val" id="diff-kpi-down">0</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Stok Tükenen</span>
+                    <span class="kpi-val" id="diff-kpi-oos">0</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Yeni Eklenen</span>
+                    <span class="kpi-val" id="diff-kpi-new">0</span>
+                  </div>
+                </div>
+
+                <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="diff-table-caption">
+                  <table class="data-table diff-table">
+                    <caption id="diff-table-caption">Eski ve yeni tedarikçi kataloğu fiyat ve stok fark tablosu</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">SKU</th>
+                        <th scope="col">Ürün</th>
+                        <th scope="col">Eski Fiyat</th>
+                        <th scope="col">Yeni Fiyat</th>
+                        <th scope="col">Fark</th>
+                        <th scope="col">Stok (Eski → Yeni)</th>
+                        <th scope="col">Durum</th>
+                      </tr>
+                    </thead>
+                    <tbody id="diff-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Corporate Landing Demo -->
+            <div role="tabpanel" aria-labelledby="tab-landing" hidden="until-found">
+              <div class="panel-inner">
+                <div class="toolbar-row">
+                  <div class="chip-group" role="group" aria-label="Önizleme ekran boyutu">
+                    <button type="button" class="chip" data-viewport="desktop" aria-pressed="true">Masaüstü</button>
+                    <button type="button" class="chip" data-viewport="mobile" aria-pressed="false">Mobil (390px)</button>
+                  </div>
+                  <a class="btn btn-primary btn-sm" href="demo-landing.html" target="_blank" rel="noopener noreferrer">Tam Sayfa Aç</a>
+                </div>
+
+                <div class="preview-stage">
+                  <iframe
+                    id="landing-preview-frame"
+                    class="preview-frame"
+                    src="demo-landing.html"
+                    title="Kuzey Teknik kurumsal web arayüzü canlı önizlemesi"
+                    loading="lazy">
+                  </iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="hizmetler" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Çalışma Alanları</h2>
+          <p class="section-sub">Yerelde tam test edilip doğrudan teslim edilebilen web, e-ticaret veri ve otomasyon işleri.</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card">
+            <span class="card-tag">01 / WEB &amp; WORDPRESS</span>
+            <h3>Arayüz, Kurulum &amp; Teknik Düzeltme</h3>
+            <p>HTML/CSS/JS/React kurumsal ve ürün tanıtım sayfaları, responsive CSS düzeltmeleri, Figma-to-HTML, WordPress/WooCommerce tema özelleştirme ve hız optimizasyonu.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">02 / E-TİCARET &amp; VERİ</span>
+            <h3>XML, Excel &amp; Katalog Otomasyonu</h3>
+            <p>Tedarikçi XML/CSV/JSON dönüştürme (Trendyol, Shopify, WooCommerce uyumlu), fiyat-stok fark raporları, Excel formül/şablon düzenleme ve PDF tablo aktarımı.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">03 / YAZILIM &amp; BOT</span>
+            <h3>Python, API &amp; Chrome Uzantıları</h3>
+            <p>Python/Node.js yardımcı araçları, REST API ve webhook akışları, resmi API'li Telegram/Discord botları, Manifest V3 Chrome uzantıları ve AI iş akışı entegrasyonları.</p>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">04 / SUNUM &amp; DOKÜMAN</span>
+            <h3>HTML E-Posta, Katalog &amp; Arayüz</h3>
+            <p>Responsive HTML e-posta şablonları, kurumsal sunum ve fiyat listesi düzenleri, temiz web banner ve ürün/içerik düzenleme işleri.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="surec" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Nasıl Çalışıyorum?</h2>
+        </div>
+
+        <div class="steps-grid">
+          <article class="card">
+            <div class="step-num">ADIM 01</div>
+            <h3>Kapsam &amp; Net Süre</h3>
+            <p>R10 PM üzerinden ihtiyacınızı, örnek verinizi veya sayfa linkinizi alıyorum; yapılacak işi ve teslim süresini baştan netleştiriyorum.</p>
+          </article>
+
+          <article class="card">
+            <div class="step-num">ADIM 02</div>
+            <h3>Çalışan Demo Gösterimi</h3>
+            <p>İşi yerelde masaüstü ve mobilde test edip canlı önizleme veya ekran kaydıyla size gösteriyorum; revize varsa onay öncesi tamamlıyorum.</p>
+          </article>
+
+          <article class="card">
+            <div class="step-num">ADIM 03</div>
+            <h3>Onay &amp; Temiz Teslim</h3>
+            <p>Onayınız sonrası ödeme tamamlanır, tüm kaynak dosyalar ve kısa kullanım notu eksiksiz teslim edilir.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Ahmet Muhammet Usta · Web &amp; Veri Otomasyonu</span>
+      <div class="footer-links">
+        <a href="https://www.r10.net/profil/229387-muhammetusta.html" target="_blank" rel="noopener noreferrer">R10.net (MuhammetUsta)</a>
+        <a href="https://github.com/AhmetMuhammetUsta" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
 </html>
