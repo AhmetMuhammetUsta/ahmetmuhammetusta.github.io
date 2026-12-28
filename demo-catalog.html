@@ -15,6 +15,12 @@
       --accent-soft: #e6f3ee;
     }
     *, *::before, *::after { box-sizing: border-box; }
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #8c8678; border-radius: 999px; border: 2px solid var(--bg); background-clip: content-box; }
+    ::-webkit-scrollbar-thumb:hover { background: #5f5a4f; }
+    ::-webkit-scrollbar-button { display: none; }
+    @supports (-moz-appearance: none) { html { scrollbar-color: #8c8678 var(--bg); } }
     body {
       margin: 0;
       padding: 1.5rem 1rem 2.5rem;
