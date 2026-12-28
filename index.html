@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ahmet Muhammet Usta — Web, WordPress &amp; Veri Otomasyonu</title>
-  <meta name="description" content="Web arayüzleri, WordPress/WooCommerce düzenlemeleri ve XML/Excel veri otomasyonu canlı çalışma demoları.">
+  <meta name="description" content="Web arayüzleri, WordPress/WooCommerce teknik optimizasyonu, XML/Excel veri otomasyonu, bot/Chrome uzantısı ve B2B doküman canlı çalışma demoları.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -32,10 +32,10 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <p class="eyebrow">Web · WordPress · XML &amp; Excel Otomasyonu</p>
+          <p class="eyebrow">Web · WordPress · XML &amp; Excel · Bot &amp; Eklenti · B2B Doküman</p>
           <h1>İşi teslim almadan önce çalışan demosunu görün.</h1>
           <p class="hero-lead">
-            Kurumsal web arayüzleri, WordPress/WooCommerce teknik düzenlemeleri ve tedarikçi XML–Excel veri araçları geliştiriyorum. Hazır şablon yığmak yerine doğrudan işinizi çözen, sade ve test edilmiş teslimat yapıyorum.
+            Kurumsal web ve WordPress/WooCommerce düzenlemeleri, XML–Excel veri temizleme ve dönüştürme araçları, API/bot/Chrome uzantısı akışları ile HTML e-posta ve B2B doküman şablonları geliştiriyorum. Hazır şablon yığmak yerine doğrudan işinizi çözen, sade ve test edilmiş teslimat yapıyorum.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#demolar">Canlı Demoları Dene</a>
@@ -77,10 +77,13 @@
         <div class="tabs-shell">
           <div class="tablist" role="tablist" aria-label="Canlı demo sekmeleri">
             <button type="button" role="tab" id="tab-xml" aria-selected="true" tabindex="0">01. XML / CSV Dönüştürücü</button>
-            <button type="button" role="tab" id="tab-diff" aria-selected="false" tabindex="-1">02. Fiyat &amp; Stok Fark Raporu</button>
-            <button type="button" role="tab" id="tab-landing" aria-selected="false" tabindex="-1">03. Kurumsal Web Arayüzü</button>
-            <button type="button" role="tab" id="tab-webhook" aria-selected="false" tabindex="-1">04. API / Webhook &amp; Bot Akışı</button>
-            <button type="button" role="tab" id="tab-email" aria-selected="false" tabindex="-1">05. HTML E-Posta Şablonu</button>
+            <button type="button" role="tab" id="tab-diff" aria-selected="false" tabindex="-1">02. Fiyat &amp; Stok Farkı</button>
+            <button type="button" role="tab" id="tab-clean" aria-selected="false" tabindex="-1">03. Excel / CSV Temizleyici</button>
+            <button type="button" role="tab" id="tab-landing" aria-selected="false" tabindex="-1">04. Kurumsal Web Arayüzü</button>
+            <button type="button" role="tab" id="tab-audit" aria-selected="false" tabindex="-1">05. Web &amp; WP Teknik Denetim</button>
+            <button type="button" role="tab" id="tab-webhook" aria-selected="false" tabindex="-1">06. API / Webhook &amp; Bot</button>
+            <button type="button" role="tab" id="tab-ext" aria-selected="false" tabindex="-1">07. Chrome Uzantısı &amp; Veri</button>
+            <button type="button" role="tab" id="tab-email" aria-selected="false" tabindex="-1">08. E-Posta &amp; B2B Katalog</button>
           </div>
 
           <div class="panels-stack">
@@ -107,7 +110,7 @@
                   </div>
                   <div class="field">
                     <label for="xml-vat">KDV Oranı (%)</label>
-                    <select id="xml-vat">
+                    <select id="xml-vat" name="vat">
                       <option value="0">%0</option>
                       <option value="1">%1</option>
                       <option value="10">%10</option>
@@ -120,16 +123,17 @@
                   </div>
                   <div class="field">
                     <label for="xml-category">Kategori</label>
-                    <select id="xml-category">
+                    <select id="xml-category" name="category">
                       <option value="ALL">Tüm Kategoriler</option>
                     </select>
                   </div>
                   <div class="field">
                     <label for="xml-format">Çıktı Şablonu</label>
-                    <select id="xml-format">
+                    <select id="xml-format" name="format">
                       <option value="standard">Standart CSV</option>
                       <option value="trendyol">Trendyol Sütunları</option>
                       <option value="shopify">Shopify Sütunları</option>
+                      <option value="woocommerce">WooCommerce Sütunları</option>
                     </select>
                   </div>
                 </div>
@@ -181,7 +185,7 @@
             </div>
 
             <!-- Panel 2: Price & Stock Diff -->
-            <div role="tabpanel" aria-labelledby="tab-diff" hidden="until-found">
+            <div role="tabpanel" aria-labelledby="tab-diff" hidden>
               <div class="panel-inner">
                 <div class="toolbar-row">
                   <div class="chip-group" role="group" aria-label="Fark filtresi">
@@ -234,8 +238,72 @@
               </div>
             </div>
 
-            <!-- Panel 3: Corporate Landing Demo -->
-            <div role="tabpanel" aria-labelledby="tab-landing" hidden="until-found">
+            <!-- Panel 3: Excel / CSV Data Cleaner -->
+            <div role="tabpanel" aria-labelledby="tab-clean" hidden>
+              <div class="panel-inner">
+                <div class="toolbar-row">
+                  <div class="chip-group" role="group" aria-label="Temizleme kuralları">
+                    <button type="button" class="chip" data-clean-rule="dedupe" aria-pressed="true">Mükerrer Sil</button>
+                    <button type="button" class="chip" data-clean-rule="phone" aria-pressed="true">TR Telefon Düzelt</button>
+                    <button type="button" class="chip" data-clean-rule="text" aria-pressed="true">Boşluk &amp; Harf Düzelt</button>
+                    <button type="button" class="chip" data-clean-rule="formula" aria-pressed="true">CSV Formül Koruması</button>
+                  </div>
+                  <div class="toolbar-group">
+                    <button type="button" class="btn btn-secondary btn-sm" id="clean-reset">Kirli Örneği Yükle</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="clean-download">Temiz CSV İndir</button>
+                  </div>
+                </div>
+
+                <div id="clean-status" class="status-msg" role="status" aria-live="polite"></div>
+
+                <details class="xml-details">
+                  <summary>Ham bozuk CSV verisini görüntüle / düzenle</summary>
+                  <div class="xml-editor-wrap">
+                    <textarea id="clean-source" class="xml-textarea" aria-label="Ham CSV verisi" spellcheck="false"></textarea>
+                  </div>
+                </details>
+
+                <div class="kpi-grid">
+                  <div class="kpi-card">
+                    <span class="kpi-label">Ham Satır</span>
+                    <span class="kpi-val" id="clean-kpi-raw">0</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Temiz Kayıt</span>
+                    <span class="kpi-val" id="clean-kpi-valid">0</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Elenen Mükerrer / Boş</span>
+                    <span class="kpi-val" id="clean-kpi-removed">0</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Düzeltilen Hücre</span>
+                    <span class="kpi-val" id="clean-kpi-fixed">0</span>
+                  </div>
+                </div>
+
+                <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="clean-table-caption">
+                  <table class="data-table clean-table">
+                    <caption id="clean-table-caption">Temizlenmiş müşteri ve sipariş CSV tablosu</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Kayıt No</th>
+                        <th scope="col">Ad Soyad</th>
+                        <th scope="col">Telefon</th>
+                        <th scope="col">E-Posta</th>
+                        <th scope="col">Şehir</th>
+                        <th scope="col">Not</th>
+                        <th scope="col">İşlem</th>
+                      </tr>
+                    </thead>
+                    <tbody id="clean-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 4: Corporate Landing Demo -->
+            <div role="tabpanel" aria-labelledby="tab-landing" hidden>
               <div class="panel-inner">
                 <div class="toolbar-row">
                   <div class="chip-group" role="group" aria-label="Önizleme ekran boyutu">
@@ -257,8 +325,64 @@
               </div>
             </div>
 
-            <!-- Panel 4: API / Webhook & Bot Flow -->
-            <div role="tabpanel" aria-labelledby="tab-webhook" hidden="until-found">
+            <!-- Panel 5: Web & WordPress Technical Audit -->
+            <div role="tabpanel" aria-labelledby="tab-audit" hidden>
+              <div class="panel-inner">
+                <div class="toolbar-row">
+                  <div class="chip-group" role="group" aria-label="Örnek sayfa seçimi">
+                    <button type="button" class="chip" data-audit-preset="broken" aria-pressed="true">Sorunlu WooCommerce Sayfası</button>
+                    <button type="button" class="chip" data-audit-preset="optimized" aria-pressed="false">Optimize Edilmiş Sayfa</button>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="audit-copy">Denetim Raporunu Kopyala</button>
+                </div>
+
+                <div id="audit-status" class="status-msg" role="status" aria-live="polite"></div>
+
+                <details class="xml-details">
+                  <summary>Analiz edilen HTML / WordPress kaynak kodunu görüntüle / düzenle</summary>
+                  <div class="xml-editor-wrap">
+                    <textarea id="audit-source" class="xml-textarea" aria-label="Denetlenecek HTML kodu" spellcheck="false"></textarea>
+                  </div>
+                </details>
+
+                <div class="kpi-grid">
+                  <div class="kpi-card">
+                    <span class="kpi-label">Teknik Skor</span>
+                    <span class="kpi-val" id="audit-kpi-score">0 / 100</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Kritik Hata</span>
+                    <span class="kpi-val" id="audit-kpi-fail">0</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Uyarı</span>
+                    <span class="kpi-val" id="audit-kpi-warn">0</span>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-label">Geçen Kontrol</span>
+                    <span class="kpi-val" id="audit-kpi-pass">0</span>
+                  </div>
+                </div>
+
+                <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="audit-table-caption">
+                  <table class="data-table audit-table">
+                    <caption id="audit-table-caption">Web ve WordPress teknik SEO, CWV ve erişilebilirlik denetim sonuçları</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Kontrol</th>
+                        <th scope="col">Alan</th>
+                        <th scope="col">Bulgu &amp; Öneri</th>
+                        <th scope="col">Durum</th>
+                      </tr>
+                    </thead>
+                    <tbody id="audit-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 6: API / Webhook & Bot Flow -->
+            <div role="tabpanel" aria-labelledby="tab-webhook" hidden>
               <div class="panel-inner">
                 <div class="toolbar-row">
                   <div class="chip-group" role="group" aria-label="Örnek webhook olayı">
@@ -267,7 +391,7 @@
                     <button type="button" class="chip" data-webhook-preset="refund" aria-pressed="false">İade Talebi</button>
                   </div>
                   <div class="toolbar-group">
-                    <select id="webhook-target" class="inline-select" aria-label="Çıktı hedefi">
+                    <select id="webhook-target" name="webhookTarget" class="inline-select" aria-label="Çıktı hedefi">
                       <option value="telegram">Telegram Bot Mesajı</option>
                       <option value="discord">Discord Webhook JSON</option>
                       <option value="sql">SQL Kayıt Sorgusu</option>
@@ -291,17 +415,85 @@
               </div>
             </div>
 
-            <!-- Panel 5: Responsive HTML Email Template -->
-            <div role="tabpanel" aria-labelledby="tab-email" hidden="until-found">
+            <!-- Panel 7: Chrome MV3 Extension & Public HTML Extractor -->
+            <div role="tabpanel" aria-labelledby="tab-ext" hidden>
               <div class="panel-inner">
                 <div class="toolbar-row">
-                  <div class="chip-group" role="group" aria-label="E-posta önizleme ekran boyutu">
-                    <button type="button" class="chip" data-email-viewport="desktop" aria-pressed="true">Masaüstü (600px)</button>
-                    <button type="button" class="chip" data-email-viewport="mobile" aria-pressed="false">Mobil (360px)</button>
+                  <div class="chip-group" role="group" aria-label="Örnek sayfa kaynağı">
+                    <button type="button" class="chip" data-ext-preset="products" aria-pressed="true">E-Ticaret Katalog Sayfası</button>
+                    <button type="button" class="chip" data-ext-preset="directory" aria-pressed="false">B2B Tedarikçi Listesi</button>
                   </div>
                   <div class="toolbar-group">
-                    <button type="button" class="btn btn-secondary btn-sm" id="email-copy">HTML Kodunu Kopyala</button>
-                    <a class="btn btn-primary btn-sm" href="demo-email.html" target="_blank" rel="noopener noreferrer">Tam Sayfa Aç</a>
+                    <button type="button" class="btn btn-secondary btn-sm" id="ext-copy">Çıktıyı Kopyala</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="ext-download">CSV İndir</button>
+                  </div>
+                </div>
+
+                <div id="ext-status" class="status-msg" role="status" aria-live="polite"></div>
+
+                <div class="ext-workbench">
+                  <div class="ext-popup" aria-label="Chrome Manifest V3 uzantı arayüz simülasyonu">
+                    <div class="ext-popup-head">
+                      <div class="ext-brand">
+                        <span class="ext-dot" aria-hidden="true"></span>
+                        <strong>Veri Çıkarıcı MV3</strong>
+                      </div>
+                      <span class="ext-ver">Manifest v3</span>
+                    </div>
+                    <div class="ext-popup-body">
+                      <p class="ext-desc">Açık sayfadaki herkese açık ürün ve liste kartlarını DOMParser ile tek tıkla yapılandırılmış veriye çevirir.</p>
+                      <div class="field">
+                        <label for="ext-format">Çıktı Biçimi</label>
+                        <select id="ext-format" name="extFormat">
+                          <option value="json">Yapılandırılmış JSON</option>
+                          <option value="csv">Excel / CSV Satırları</option>
+                          <option value="ai">AI / LLM Analiz Promptu</option>
+                        </select>
+                      </div>
+                      <div class="ext-stats">
+                        <div>
+                          <span>Bulunan Kayıt</span>
+                          <strong id="ext-stat-count">0</strong>
+                        </div>
+                        <div>
+                          <span>Sütun</span>
+                          <strong id="ext-stat-cols">0</strong>
+                        </div>
+                      </div>
+                      <button type="button" class="btn btn-primary btn-sm ext-run-btn" id="ext-run">Sayfadan Veriyi Çıkar</button>
+                    </div>
+                  </div>
+
+                  <div class="code-box">
+                    <div class="code-box-head" id="ext-output-title">Çıkarılan Yapılandırılmış JSON</div>
+                    <pre id="ext-output" class="code-pre"></pre>
+                  </div>
+                </div>
+
+                <details class="xml-details ext-source-details">
+                  <summary>Taranan sayfa HTML kaynağını görüntüle / düzenle</summary>
+                  <div class="xml-editor-wrap">
+                    <textarea id="ext-source" class="xml-textarea" aria-label="Taranacak örnek HTML kaynağı" spellcheck="false"></textarea>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- Panel 8: Responsive HTML Email & B2B Catalog PDF -->
+            <div role="tabpanel" aria-labelledby="tab-email" hidden>
+              <div class="panel-inner">
+                <div class="toolbar-row">
+                  <div class="chip-group" role="group" aria-label="Doküman şablonu seçimi">
+                    <button type="button" class="chip" data-doc-template="email" aria-pressed="true">HTML E-Posta Şablonu</button>
+                    <button type="button" class="chip" data-doc-template="catalog" aria-pressed="false">B2B Katalog &amp; Fiyat Listesi (A4)</button>
+                  </div>
+                  <div class="toolbar-group">
+                    <div class="chip-group" role="group" aria-label="Doküman ekran boyutu">
+                      <button type="button" class="chip" data-email-viewport="desktop" aria-pressed="true">Masaüstü</button>
+                      <button type="button" class="chip" data-email-viewport="mobile" aria-pressed="false">Mobil (360px)</button>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="email-copy">HTML Kopyala</button>
+                    <a class="btn btn-primary btn-sm" id="email-open-link" href="demo-email.html" target="_blank" rel="noopener noreferrer">Tam Sayfa Aç</a>
                   </div>
                 </div>
 
@@ -312,7 +504,7 @@
                     id="email-preview-frame"
                     class="preview-frame preview-email"
                     src="demo-email.html"
-                    title="Responsive HTML e-posta ve teklif şablonu önizlemesi"
+                    title="Responsive HTML e-posta ve B2B katalog önizlemesi"
                     loading="lazy">
                   </iframe>
                 </div>
@@ -333,26 +525,26 @@
         <div class="cards-grid">
           <article class="card">
             <span class="card-tag">01 / WEB &amp; WORDPRESS</span>
-            <h3>Arayüz, Kurulum &amp; Teknik Düzeltme</h3>
-            <p>HTML/CSS/JS/React kurumsal ve ürün tanıtım sayfaları, responsive CSS düzeltmeleri, Figma-to-HTML, WordPress/WooCommerce tema özelleştirme ve hız optimizasyonu.</p>
+            <h3>Arayüz, Kurulum &amp; Teknik Hız</h3>
+            <p>HTML, CSS, JS, React, Next.js ve Tailwind ile kurumsal ve landing sayfaları, responsive CSS düzeltmeleri, Figma-to-HTML, WordPress ve WooCommerce tema özelleştirme, hafif eklenti ve Core Web Vitals hız optimizasyonu.</p>
           </article>
 
           <article class="card">
-            <span class="card-tag">02 / E-TİCARET &amp; VERİ</span>
+            <span class="card-tag">02 / E-TİCARET &amp; OFİS VERİ</span>
             <h3>XML, Excel &amp; Katalog Otomasyonu</h3>
-            <p>Tedarikçi XML/CSV/JSON dönüştürme (Trendyol, Shopify, WooCommerce uyumlu), fiyat-stok fark raporları, Excel formül/şablon düzenleme ve PDF tablo aktarımı.</p>
+            <p>Tedarikçi XML, CSV ve JSON dönüştürme (Trendyol, Shopify, WooCommerce uyumlu), fiyat-stok fark raporları, Excel/CSV mükerrer ve telefon temizleme, formül/dashboard düzenleme ve PDF tablo aktarımı.</p>
           </article>
 
           <article class="card">
-            <span class="card-tag">03 / YAZILIM &amp; BOT</span>
-            <h3>Python, API &amp; Chrome Uzantıları</h3>
-            <p>Python/Node.js yardımcı araçları, REST API ve webhook akışları, resmi API'li Telegram/Discord botları, Manifest V3 Chrome uzantıları ve AI iş akışı entegrasyonları.</p>
+            <span class="card-tag">03 / YAZILIM, BOT &amp; AI</span>
+            <h3>Python, API, Uzantı &amp; Otomasyon</h3>
+            <p>Python, Node.js, TypeScript ve PHP araçları ve hata düzeltme; REST API, webhook, n8n ve Zapier akışları; resmi API'li Telegram, Discord ve Slack botları; Manifest V3 Chrome uzantıları, yasal veri ayrıştırma ve AI/LLM entegrasyonu.</p>
           </article>
 
           <article class="card">
-            <span class="card-tag">04 / SUNUM &amp; DOKÜMAN</span>
-            <h3>HTML E-Posta, Katalog &amp; Arayüz</h3>
-            <p>Responsive HTML e-posta şablonları, kurumsal sunum ve fiyat listesi düzenleri, temiz web banner ve ürün/içerik düzenleme işleri.</p>
+            <span class="card-tag">04 / TASARIM &amp; DOKÜMAN</span>
+            <h3>E-Posta, Katalog, Sunum &amp; İçerik</h3>
+            <p>Responsive HTML e-posta şablonları, yazdırılabilir A4 B2B katalog ve fiyat listeleri, PowerPoint/PDF sunum ve web banner tasarımları, teknik doküman düzenleme, EN↔TR çeviri ve ürün/veri girişi.</p>
           </article>
         </div>
       </div>

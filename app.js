@@ -155,7 +155,7 @@
             panel.removeAttribute("hidden");
             panel.tabIndex = 0;
           } else {
-            panel.setAttribute("hidden", "until-found");
+            panel.setAttribute("hidden", "");
             panel.removeAttribute("tabindex");
           }
         }
@@ -163,7 +163,9 @@
       if (shouldFocus) {
         tabs[index].focus();
       }
-      tabs[index].scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (tablist.scrollWidth > tablist.clientWidth) {
+        tabs[index].scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
     }
 
     tabs.forEach((tab, i) => {
@@ -333,6 +335,9 @@
       } else if (format === "shopify") {
         lastHeaders = ["Variant SKU", "Title", "Type", "Variant Inventory Qty", "Variant Price"];
         lastExportRows = active.map((i) => [i.sku, i.name, i.category, i.stock, i.sale.toFixed(2)]);
+      } else if (format === "woocommerce") {
+        lastHeaders = ["SKU", "Name", "Categories", "Regular price", "Stock", "Tax status"];
+        lastExportRows = active.map((i) => [i.sku, i.name, i.category, i.sale.toFixed(2), i.stock, "taxable"]);
       } else {
         lastHeaders = ["SKU", "Urun Adi", "Kategori", "Alis Fiyati", "Satis Fiyati (KDV Dahil)", "Stok"];
         lastExportRows = active.map((i) => [i.sku, i.name, i.category, i.cost.toFixed(2), i.sale.toFixed(2), i.stock]);
@@ -528,7 +533,210 @@
     render();
   }
 
-  /* Demo 3: Responsive Landing Viewport Toggle */
+  /* Demo 3: Excel / CSV Data Cleaner */
+  function initCleanerDemo() {
+    const sourceEl = document.getElementById("clean-source");
+    const tbody = document.getElementById("clean-tbody");
+    const statusBox = document.getElementById("clean-status");
+    const resetBtn = document.getElementById("clean-reset");
+    const downloadBtn = document.getElementById("clean-download");
+    const ruleBtns = Array.from(document.querySelectorAll("[data-clean-rule]"));
+    const kpiRaw = document.getElementById("clean-kpi-raw");
+    const kpiValid = document.getElementById("clean-kpi-valid");
+    const kpiRemoved = document.getElementById("clean-kpi-removed");
+    const kpiFixed = document.getElementById("clean-kpi-fixed");
+
+    if (!sourceEl || !tbody) return;
+
+    const SAMPLE_DIRTY_CSV = [
+      "Ad Soyad;Telefon;E-Posta;Sehir;Not",
+      "  ahmet   YILMAZ ;0532 000 00 01; AHMET.YILMAZ@ORNEK.COM ;izmir;Kurumsal teklif",
+      "ayşe demir;5330000002;ayse.demir@ornek.com;ANKARA;  Yeni müşteri  ",
+      "  ahmet   YILMAZ ;+90 (532) 000-0001;ahmet.yilmaz@ornek.com;İZMİR;Tekrarlanan kayıt",
+      "MEHMET  KAYA;905440000003;mehmet.kaya@ornek.com;istanbul;=CMD|' /C calc'!A0",
+      "zeynep çelik;0505-000-00-04;zeynep.celik[at]ornek;bursa;Eksik e-posta",
+      ";;;;",
+      "burak şahin;0555 000 00 05;BURAK.SAHIN@ORNEK.COM;  antalya ;Toptan alım",
+      "fatma arslan;5420000006;fatma.arslan@ornek.com;konya;+10% iskonto talebi"
+    ].join("\n");
+
+    const rules = {
+      dedupe: true,
+      phone: true,
+      text: true,
+      formula: true
+    };
+
+    let lastRows = [];
+
+    function setStatus(msg, isError) {
+      statusBox.textContent = msg;
+      statusBox.className = `status-msg is-visible ${isError ? "is-error" : "is-ok"}`;
+    }
+
+    function toTitleCaseTR(str) {
+      return str
+        .split(" ")
+        .filter(Boolean)
+        .map((w) => w.charAt(0).toLocaleUpperCase("tr-TR") + w.slice(1).toLocaleLowerCase("tr-TR"))
+        .join(" ");
+    }
+
+    function normalizeTrPhone(raw) {
+      const digits = raw.replace(/\D/g, "");
+      let local = digits;
+      if (local.startsWith("90") && local.length === 12) local = local.slice(2);
+      else if (local.startsWith("0") && local.length === 11) local = local.slice(1);
+      if (local.length === 10 && local.startsWith("5")) {
+        return `+90 ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6, 8)} ${local.slice(8, 10)}`;
+      }
+      return raw.trim();
+    }
+
+    function render() {
+      const rawLines = sourceEl.value.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (rawLines.length < 2) {
+        tbody.textContent = "";
+        kpiRaw.textContent = "0";
+        kpiValid.textContent = "0";
+        kpiRemoved.textContent = "0";
+        kpiFixed.textContent = "0";
+        lastRows = [];
+        return;
+      }
+
+      const dataLines = rawLines.slice(1);
+      const sep = rawLines[0].includes(";") ? ";" : ",";
+      const seen = new Set();
+      let removedCount = 0;
+      let fixedCells = 0;
+      const cleaned = [];
+
+      dataLines.forEach((line) => {
+        const cols = line.split(sep).map((c) => c ?? "");
+        if (cols.every((c) => !c.trim())) {
+          removedCount += 1;
+          return;
+        }
+
+        let name = cols[0] || "";
+        let phone = cols[1] || "";
+        let email = cols[2] || "";
+        let city = cols[3] || "";
+        let note = cols[4] || "";
+        const flags = [];
+
+        if (rules.text) {
+          const n2 = toTitleCaseTR(name.replace(/\s+/g, " ").trim());
+          if (n2 !== name) { fixedCells += 1; name = n2; }
+          const e2 = email.trim().toLowerCase();
+          if (e2 !== email) { fixedCells += 1; email = e2; }
+          const c2 = toTitleCaseTR(city.replace(/\s+/g, " ").trim());
+          if (c2 !== city) { fixedCells += 1; city = c2; }
+          const nt2 = note.replace(/\s+/g, " ").trim();
+          if (nt2 !== note) { fixedCells += 1; note = nt2; }
+        }
+
+        if (rules.phone) {
+          const p2 = normalizeTrPhone(phone);
+          if (p2 !== phone) {
+            fixedCells += 1;
+            phone = p2;
+            flags.push("Telefon");
+          }
+        }
+
+        if (rules.formula && FORMULA_PREFIX.test(note.trim())) {
+          note = `'${note.trim()}`;
+          fixedCells += 1;
+          flags.push("Formül Korumalı");
+        }
+
+        const dedupeKey = `${phone.replace(/\D/g, "")}|${email.toLowerCase()}`;
+        if (rules.dedupe && seen.has(dedupeKey)) {
+          removedCount += 1;
+          return;
+        }
+        seen.add(dedupeKey);
+
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        let badgeText = "Temiz";
+        let badgeVariant = "ok";
+        if (!emailValid) {
+          badgeText = "E-Posta Kontrol";
+          badgeVariant = "warn";
+        } else if (flags.includes("Formül Korumalı")) {
+          badgeText = "Formül Korumalı";
+          badgeVariant = "info";
+        } else if (flags.length) {
+          badgeText = "Formatlandı";
+          badgeVariant = "ok";
+        }
+
+        cleaned.push({ name, phone, email, city, note, badgeText, badgeVariant });
+      });
+
+      kpiRaw.textContent = String(dataLines.length);
+      kpiValid.textContent = String(cleaned.length);
+      kpiRemoved.textContent = String(removedCount);
+      kpiFixed.textContent = String(fixedCells);
+
+      tbody.textContent = "";
+      cleaned.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        tr.appendChild(makeCell("th", `#${String(idx + 1).padStart(2, "0")}`));
+        tr.appendChild(makeCell("td", row.name));
+        tr.appendChild(makeCell("td", row.phone, "num"));
+        tr.appendChild(makeCell("td", row.email));
+        tr.appendChild(makeCell("td", row.city));
+        tr.appendChild(makeCell("td", row.note));
+        const td = document.createElement("td");
+        td.appendChild(makeBadge(row.badgeText, row.badgeVariant));
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      });
+
+      lastRows = cleaned.map((r) => [r.name, r.phone, r.email, r.city, r.note]);
+    }
+
+    ruleBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.cleanRule;
+        if (!(key in rules)) return;
+        rules[key] = !rules[key];
+        btn.setAttribute("aria-pressed", String(rules[key]));
+        render();
+      });
+    });
+
+    sourceEl.addEventListener("input", render);
+
+    resetBtn.addEventListener("click", () => {
+      sourceEl.value = SAMPLE_DIRTY_CSV;
+      Object.keys(rules).forEach((k) => { rules[k] = true; });
+      ruleBtns.forEach((b) => b.setAttribute("aria-pressed", "true"));
+      render();
+      setStatus("Örnek kirli veri seti yüklendi ve temizlendi.", false);
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!lastRows.length) {
+        setStatus("İndirilecek temiz kayıt bulunamadı.", true);
+        return;
+      }
+      downloadCsv(
+        "temizlenmis-kayitlar.csv",
+        ["Ad Soyad", "Telefon", "E-Posta", "Sehir", "Not"],
+        lastRows
+      );
+      setStatus(`${lastRows.length} temiz kayıt güvenli CSV olarak indirildi.`, false);
+    });
+
+    sourceEl.value = SAMPLE_DIRTY_CSV;
+    render();
+  }
+
+  /* Demo 4: Responsive Landing Viewport Toggle */
   function initLandingPreview() {
     const frame = document.getElementById("landing-preview-frame");
     const buttons = Array.from(document.querySelectorAll("[data-viewport]"));
@@ -541,6 +749,221 @@
         buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
       });
     });
+  }
+
+  /* Demo 5: Web & WordPress Technical Audit */
+  function initAuditDemo() {
+    const sourceEl = document.getElementById("audit-source");
+    const tbody = document.getElementById("audit-tbody");
+    const statusBox = document.getElementById("audit-status");
+    const copyBtn = document.getElementById("audit-copy");
+    const presetBtns = Array.from(document.querySelectorAll("[data-audit-preset]"));
+    const kpiScore = document.getElementById("audit-kpi-score");
+    const kpiFail = document.getElementById("audit-kpi-fail");
+    const kpiWarn = document.getElementById("audit-kpi-warn");
+    const kpiPass = document.getElementById("audit-kpi-pass");
+
+    if (!sourceEl || !tbody) return;
+
+    const PRESETS = {
+      broken: `<!DOCTYPE html>
+<html>
+<head>
+  <title>Ürün</title>
+  <script src="/wp-content/plugins/slider/heavy.js"></script>
+  <script src="/wp-content/themes/shop/bundle.js"></script>
+</head>
+<body>
+  <div style="padding:20px;color:#333">
+    <h1 style="font-size:28px">Endüstriyel Klima</h1>
+    <h1>Fiyat Teklifi</h1>
+    <img src="urun-1.jpg">
+    <img src="urun-2.jpg" alt="">
+    <a href="https://example.com" target="_blank">Katalog</a>
+  </div>
+</body>
+</html>`,
+      optimized: `<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Endüstriyel Klima &amp; Bakım — Kuzey Teknik</title>
+  <meta name="description" content="Fabrika ve tesisler için periyodik chiller, VRF iklimlendirme ve 4 saat yerinde bakım çözümleri.">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Endüstriyel İklimlendirme ve Periyodik Bakım</h1>
+    <h2>Chiller ve VRF Çözümleri</h2>
+    <img src="urun-1.webp" alt="Endüstriyel chiller ünitesi" width="800" height="520" loading="eager">
+    <img src="urun-2.webp" alt="VRF dış ünite bakımı" width="800" height="520" loading="lazy">
+    <a href="https://example.com" target="_blank" rel="noopener noreferrer">Kataloğu İncele</a>
+  </main>
+</body>
+</html>`
+    };
+
+    let lastReportText = "";
+
+    function setStatus(msg, isError) {
+      statusBox.textContent = msg;
+      statusBox.className = `status-msg is-visible ${isError ? "is-error" : "is-ok"}`;
+    }
+
+    function runAudit() {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(sourceEl.value, "text/html");
+      const checks = [];
+
+      const htmlLang = (doc.documentElement.getAttribute("lang") || "").trim();
+      checks.push({
+        name: "Dil Niteliği (lang)",
+        area: "A11y / SEO",
+        status: htmlLang ? "pass" : "warn",
+        detail: htmlLang
+          ? `HTML lang="${htmlLang}" tanımlı.`
+          : `<html lang="tr"> eksik; ekran okuyucu ve arama motorları için eklenmeli.`
+      });
+
+      const viewport = doc.querySelector('meta[name="viewport"]');
+      checks.push({
+        name: "Mobil Viewport Meta",
+        area: "Mobil / CWV",
+        status: viewport ? "pass" : "fail",
+        detail: viewport
+          ? "Mobil ölçekleme meta etiketi mevcut."
+          : 'meta[name="viewport"] eksik; mobilde sayfa taşar ve zoom bozulur.'
+      });
+
+      const titleText = (doc.querySelector("title")?.textContent || "").trim();
+      const metaDesc = (doc.querySelector('meta[name="description"]')?.getAttribute("content") || "").trim();
+      checks.push({
+        name: "Title & Meta Açıklama",
+        area: "SEO",
+        status: titleText.length >= 15 && metaDesc.length >= 50 ? "pass" : titleText ? "warn" : "fail",
+        detail:
+          titleText.length >= 15 && metaDesc.length >= 50
+            ? `Başlık (${titleText.length} krk) ve meta açıklama (${metaDesc.length} krk) uygun.`
+            : `Başlık ${titleText.length} krk, meta açıklama ${metaDesc.length} krk; SEO için 30–60 krk başlık ve 120–155 krk açıklama önerilir.`
+      });
+
+      const h1Count = doc.querySelectorAll("h1").length;
+      checks.push({
+        name: "Tek H1 Başlık Yapısı",
+        area: "SEO / A11y",
+        status: h1Count === 1 ? "pass" : "fail",
+        detail:
+          h1Count === 1
+            ? "Sayfada tek ana H1 başlığı kullanılmış."
+            : `${h1Count} adet H1 bulundu; sayfada yalnızca 1 ana H1 olmalı.`
+      });
+
+      const imgs = Array.from(doc.querySelectorAll("img"));
+      const missingAlt = imgs.filter((i) => !(i.getAttribute("alt") || "").trim()).length;
+      const missingDim = imgs.filter((i) => !i.getAttribute("width") || !i.getAttribute("height")).length;
+      checks.push({
+        name: "Görsel Alt & CLS Boyutu",
+        area: "CWV / WP",
+        status: imgs.length === 0 || (missingAlt === 0 && missingDim === 0) ? "pass" : missingDim > 0 ? "fail" : "warn",
+        detail:
+          imgs.length === 0
+            ? "Analiz edilen kodda görsel etiketi yok."
+            : missingAlt === 0 && missingDim === 0
+            ? `${imgs.length} görselin tamamında alt, width ve height tanımlı (CLS güvenli).`
+            : `${missingAlt} görselde alt eksik, ${missingDim} görselde width/height eksik (sayfa kayması / CLS riski).`
+      });
+
+      const blockingScripts = Array.from(doc.querySelectorAll("head script[src]")).filter(
+        (s) => !s.hasAttribute("defer") && !s.hasAttribute("async") && s.getAttribute("type") !== "module"
+      ).length;
+      checks.push({
+        name: "Render Engelleyen Script",
+        area: "LCP / Hız",
+        status: blockingScripts === 0 ? "pass" : "fail",
+        detail:
+          blockingScripts === 0
+            ? "<head> içinde ilk çizimi kilitleyen harici JS yok."
+            : `${blockingScripts} script defer/async olmadan <head> içinde; LCP süresini yavaşlatır.`
+      });
+
+      const unsafeLinks = Array.from(doc.querySelectorAll('a[target="_blank"]')).filter(
+        (a) => !(a.getAttribute("rel") || "").toLowerCase().includes("noopener")
+      ).length;
+      checks.push({
+        name: "Harici Bağlantı Güvenliği",
+        area: "Güvenlik",
+        status: unsafeLinks === 0 ? "pass" : "warn",
+        detail:
+          unsafeLinks === 0
+            ? 'Tüm yeni sekme bağlantıları rel="noopener" korumalı.'
+            : `${unsafeLinks} adet target="_blank" linkte rel="noopener noreferrer" eksik.`
+      });
+
+      const inlineStyles = doc.querySelectorAll("[style]").length;
+      checks.push({
+        name: "Inline CSS Temizliği",
+        area: "Bakım / WP",
+        status: inlineStyles === 0 ? "pass" : "warn",
+        detail:
+          inlineStyles === 0
+            ? "Gereksiz inline style kalıntısı yok."
+            : `${inlineStyles} öğede inline style var; harici CSS sınıflarına taşınmalı.`
+      });
+
+      const passCount = checks.filter((c) => c.status === "pass").length;
+      const warnCount = checks.filter((c) => c.status === "warn").length;
+      const failCount = checks.filter((c) => c.status === "fail").length;
+      const score = Math.max(0, Math.round(((passCount + warnCount * 0.5) / checks.length) * 100));
+
+      kpiScore.textContent = `${score} / 100`;
+      kpiFail.textContent = String(failCount);
+      kpiWarn.textContent = String(warnCount);
+      kpiPass.textContent = String(passCount);
+
+      tbody.textContent = "";
+      checks.forEach((c) => {
+        const tr = document.createElement("tr");
+        tr.appendChild(makeCell("th", c.name));
+        tr.appendChild(makeCell("td", c.area));
+        tr.appendChild(makeCell("td", c.detail));
+        const td = document.createElement("td");
+        const label = c.status === "pass" ? "Geçti" : c.status === "warn" ? "Uyarı" : "Kritik";
+        const variant = c.status === "pass" ? "ok" : c.status === "warn" ? "warn" : "danger";
+        td.appendChild(makeBadge(label, variant));
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      });
+
+      lastReportText = [
+        `Teknik Denetim Skoru: ${score}/100 (Kritik: ${failCount}, Uyarı: ${warnCount}, Geçti: ${passCount})`,
+        ...checks.map((c) => `- [${c.status.toUpperCase()}] ${c.name} (${c.area}): ${c.detail}`)
+      ].join("\n");
+    }
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.auditPreset;
+        if (!PRESETS[key]) return;
+        sourceEl.value = PRESETS[key];
+        presetBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        runAudit();
+      });
+    });
+
+    sourceEl.addEventListener("input", runAudit);
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastReportText);
+        setStatus("Teknik denetim raporu panoya kopyalandı.", false);
+      } catch {
+        setStatus("Kopyalama izni engellendi.", true);
+      }
+    });
+
+    sourceEl.value = PRESETS.broken;
+    runAudit();
   }
 
   /* Demo 4: API / Webhook & Bot Flow Simulator */
@@ -671,29 +1094,213 @@
     render();
   }
 
-  /* Demo 5: Responsive HTML Email Preview */
+  /* Demo 7: Chrome MV3 Extension & Public HTML Extractor */
+  function initExtensionDemo() {
+    const sourceEl = document.getElementById("ext-source");
+    const formatEl = document.getElementById("ext-format");
+    const outputEl = document.getElementById("ext-output");
+    const outputTitle = document.getElementById("ext-output-title");
+    const statCount = document.getElementById("ext-stat-count");
+    const statCols = document.getElementById("ext-stat-cols");
+    const runBtn = document.getElementById("ext-run");
+    const copyBtn = document.getElementById("ext-copy");
+    const downloadBtn = document.getElementById("ext-download");
+    const statusBox = document.getElementById("ext-status");
+    const presetBtns = Array.from(document.querySelectorAll("[data-ext-preset]"));
+
+    if (!sourceEl || !outputEl) return;
+
+    const PRESETS = {
+      products: `<section class="catalog">
+  <article data-item>
+    <h3 data-field="urun">USB-C 65W GaN Adaptör</h3>
+    <span data-field="fiyat">695,00 TL</span>
+    <span data-field="stok">Stokta (29)</span>
+    <span data-field="kategori">Aksesuar</span>
+  </article>
+  <article data-item>
+    <h3 data-field="urun">Alüminyum Laptop Standı</h3>
+    <span data-field="fiyat">540,00 TL</span>
+    <span data-field="stok">Stokta (18)</span>
+    <span data-field="kategori">Ofis</span>
+  </article>
+  <article data-item>
+    <h3 data-field="urun">ANC Kablosuz Kulaklık</h3>
+    <span data-field="fiyat">2.120,00 TL</span>
+    <span data-field="stok">Son 7 Adet</span>
+    <span data-field="kategori">Ses</span>
+  </article>
+</section>`,
+      directory: `<section class="directory">
+  <div data-item>
+    <strong data-field="firma">Kuzey Teknik Mühendislik</strong>
+    <span data-field="sehir">İzmir</span>
+    <span data-field="sektor">Endüstriyel İklimlendirme</span>
+    <span data-field="durum">Aktif Tedarikçi</span>
+  </div>
+  <div data-item>
+    <strong data-field="firma">Ege Lojistik Paketleme</strong>
+    <span data-field="sehir">Manisa</span>
+    <span data-field="sektor">Ambalaj &amp; Koli</span>
+    <span data-field="durum">Aktif Tedarikçi</span>
+  </div>
+  <div data-item>
+    <strong data-field="firma">Marmara Otomasyon A.Ş.</strong>
+    <span data-field="sehir">Bursa</span>
+    <span data-field="sektor">Sensör &amp; PLC</span>
+    <span data-field="durum">Teklif Bekliyor</span>
+  </div>
+</section>`
+    };
+
+    let lastHeaders = [];
+    let lastRows = [];
+
+    function setStatus(msg, isError) {
+      statusBox.textContent = msg;
+      statusBox.className = `status-msg is-visible ${isError ? "is-error" : "is-ok"}`;
+    }
+
+    function extract(notify) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(sourceEl.value, "text/html");
+      const cards = Array.from(doc.querySelectorAll("[data-item]"));
+      const records = cards.map((card) => {
+        const obj = {};
+        card.querySelectorAll("[data-field]").forEach((node) => {
+          const key = node.getAttribute("data-field") || "alan";
+          obj[key] = node.textContent.replace(/\s+/g, " ").trim();
+        });
+        return obj;
+      });
+
+      const cols = Array.from(new Set(records.flatMap((r) => Object.keys(r))));
+      lastHeaders = cols;
+      lastRows = records.map((r) => cols.map((c) => r[c] || ""));
+
+      statCount.textContent = String(records.length);
+      statCols.textContent = String(cols.length);
+
+      const fmt = formatEl.value;
+      if (fmt === "json") {
+        outputTitle.textContent = "Çıkarılan Yapılandırılmış JSON";
+        outputEl.textContent = JSON.stringify(records, null, 2);
+      } else if (fmt === "csv") {
+        outputTitle.textContent = "Üretilen CSV Tablosu";
+        const lines = [
+          cols.map(csvEscape).join(";"),
+          ...lastRows.map((row) => row.map(csvEscape).join(";"))
+        ];
+        outputEl.textContent = lines.join("\n");
+      } else {
+        outputTitle.textContent = "AI / LLM Yapılandırılmış Analiz Promptu";
+        outputEl.textContent = [
+          "Aşağıdaki çıkarılmış kayıtları fiyat/kategori bazında özetle ve eksik alanları listele:",
+          "",
+          JSON.stringify(records, null, 2)
+        ].join("\n");
+      }
+
+      if (notify) {
+        setStatus(`Sayfadan ${records.length} kayıt (${cols.length} alan) başarıyla ayrıştırıldı.`, false);
+      }
+    }
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.extPreset;
+        if (!PRESETS[key]) return;
+        sourceEl.value = PRESETS[key];
+        presetBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        extract(false);
+      });
+    });
+
+    runBtn.addEventListener("click", () => extract(true));
+    formatEl.addEventListener("change", () => extract(false));
+    sourceEl.addEventListener("input", () => extract(false));
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(outputEl.textContent || "");
+        setStatus("Çıkarılan veri panoya kopyalandı.", false);
+      } catch {
+        setStatus("Kopyalama izni engellendi.", true);
+      }
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!lastRows.length) {
+        setStatus("İndirilecek çıkarılmış kayıt yok.", true);
+        return;
+      }
+      downloadCsv("uzanti-veri-ciktisi.csv", lastHeaders, lastRows);
+      setStatus(`${lastRows.length} kayıt güvenli CSV olarak indirildi.`, false);
+    });
+
+    sourceEl.value = PRESETS.products;
+    extract(false);
+  }
+
+  /* Demo 8: Responsive HTML Email & B2B Catalog Preview */
   function initEmailDemo() {
     const frame = document.getElementById("email-preview-frame");
-    const buttons = Array.from(document.querySelectorAll("[data-email-viewport]"));
+    const templateBtns = Array.from(document.querySelectorAll("[data-doc-template]"));
+    const viewportBtns = Array.from(document.querySelectorAll("[data-email-viewport]"));
     const copyBtn = document.getElementById("email-copy");
+    const openLink = document.getElementById("email-open-link");
     const statusBox = document.getElementById("email-status");
-    if (!frame || !buttons.length) return;
+    if (!frame || !viewportBtns.length) return;
 
-    buttons.forEach((btn) => {
+    const TEMPLATES = {
+      email: {
+        file: "demo-email.html",
+        cls: "preview-email",
+        label: "Responsive HTML e-posta"
+      },
+      catalog: {
+        file: "demo-catalog.html",
+        cls: "preview-catalog",
+        label: "B2B katalog ve fiyat listesi"
+      }
+    };
+
+    let activeTemplate = "email";
+    let isMobile = false;
+
+    function syncFrame() {
+      const cfg = TEMPLATES[activeTemplate];
+      frame.src = cfg.file;
+      frame.className = `preview-frame ${cfg.cls}${isMobile ? " is-mobile" : ""}`;
+      if (openLink) openLink.href = cfg.file;
+    }
+
+    templateBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        const mode = btn.dataset.emailViewport;
-        frame.classList.toggle("is-mobile", mode === "mobile");
-        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        const key = btn.dataset.docTemplate;
+        if (!TEMPLATES[key]) return;
+        activeTemplate = key;
+        templateBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        syncFrame();
+      });
+    });
+
+    viewportBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        isMobile = btn.dataset.emailViewport === "mobile";
+        frame.classList.toggle("is-mobile", isMobile);
+        viewportBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
       });
     });
 
     if (copyBtn && statusBox) {
       copyBtn.addEventListener("click", async () => {
+        const cfg = TEMPLATES[activeTemplate];
         try {
-          const res = await fetch("demo-email.html");
+          const res = await fetch(cfg.file);
           const html = await res.text();
           await navigator.clipboard.writeText(html);
-          statusBox.textContent = "Responsive HTML e-posta kodu panoya kopyalandı.";
+          statusBox.textContent = `${cfg.label} HTML kodu panoya kopyalandı.`;
           statusBox.className = "status-msg is-visible is-ok";
         } catch {
           statusBox.textContent = "HTML kodu kopyalanamadı; 'Tam Sayfa Aç' ile görüntüleyebilirsiniz.";
@@ -706,7 +1313,10 @@
   initTabs();
   initXmlDemo();
   initDiffDemo();
+  initCleanerDemo();
   initLandingPreview();
+  initAuditDemo();
   initWebhookDemo();
+  initExtensionDemo();
   initEmailDemo();
 })();
